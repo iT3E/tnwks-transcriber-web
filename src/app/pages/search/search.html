@@ -1,0 +1,44 @@
+<h1>Search</h1>
+
+<form class="card bar" role="search" (submit)="$event.preventDefault(); search()" novalidate>
+  <input
+    [formField]="searchForm.q"
+    type="search"
+    placeholder='Words, "a phrase", or -exclude'
+    aria-label="Search the transcripts"
+    autocomplete="off"
+  />
+  <button type="submit" class="primary">Search</button>
+</form>
+@if (searchForm.q().touched() && searchForm.q().invalid()) {
+  <p class="error">{{ searchForm.q().errors()[0].message }}</p>
+}
+
+@if (query()) {
+  @if (hits.error()) {
+    <p class="error" role="alert">
+      The search failed. <button (click)="hits.reload()">Retry</button>
+    </p>
+  } @else if (hits.isLoading()) {
+    <p class="muted">Searching…</p>
+  } @else if (hits.hasValue()) {
+    @if (!hits.value().length) {
+      <p class="muted">Nothing matched “{{ query() }}”.</p>
+    } @else {
+      <ul class="hits">
+        @for (h of hits.value(); track h.recording_id + h.started_at) {
+          <li class="card">
+            <a [routerLink]="['/days', localDay(h.started_at)]" [fragment]="'r-' + h.recording_id">
+              {{ h.started_at | date: 'EEE, MMM d · h:mm a' }}
+            </a>
+            <span class="muted camera">{{ cameraLabel(h.camera) }}</span>
+            <span class="who">{{
+              h.display_name || (h.speaker === 'unknown' ? 'Unknown' : h.speaker)
+            }}</span>
+            <p>{{ h.text }}</p>
+          </li>
+        }
+      </ul>
+    }
+  }
+}

@@ -1,0 +1,65 @@
+<article class="card" [id]="'r-' + recording().id">
+  <header>
+    <span class="time">{{ recording().started_at | date: 'h:mm:ss a' }}</span>
+    <span class="camera">{{ camera() }}</span>
+    <span class="muted">{{ formatDuration(recording().duration_s) }}</span>
+    @switch (recording().status) {
+      @case ('pending') {
+        <span class="status">waiting to transcribe</span>
+      }
+      @case ('processing') {
+        <span class="status">transcribing…</span>
+      }
+      @case ('failed') {
+        <span class="status error" [title]="recording().error ?? ''">failed</span>
+      }
+    }
+  </header>
+
+  @if (recording().has_audio) {
+    <audio
+      #player
+      controls
+      preload="none"
+      [src]="audioUrl()"
+      (timeupdate)="onTime($event)"
+      [attr.aria-label]="'Audio of the clip at ' + (recording().started_at | date: 'h:mm a')"
+    ></audio>
+  } @else {
+    <p class="muted">The audio was deleted by the retention policy; the transcript remains.</p>
+  }
+
+  @if (recording().clusters.length) {
+    <section class="voices" aria-label="Voices in this clip">
+      @for (c of recording().clusters; track c.cluster) {
+        <app-cluster-panel
+          [recordingId]="recording().id"
+          [cluster]="c"
+          (changed)="changed.emit()"
+        />
+      }
+    </section>
+  }
+
+  @if (recording().lines.length) {
+    <ol class="lines">
+      @for (line of recording().lines; track line.idx) {
+        <li [class.active]="activeIdx() === line.idx">
+          <button
+            type="button"
+            class="ts"
+            (click)="seek(line)"
+            [disabled]="!recording().has_audio"
+            [attr.aria-label]="'Play from ' + formatOffset(line.start_s)"
+          >
+            {{ formatOffset(line.start_s) }}
+          </button>
+          <span class="chip swatch-{{ lineSwatch(line) }}">{{ lineName(line) }}</span>
+          <span class="text">{{ line.text }}</span>
+        </li>
+      }
+    </ol>
+  } @else if (recording().status === 'done') {
+    <p class="muted">No speech was transcribed in this clip.</p>
+  }
+</article>

@@ -1,0 +1,21 @@
+node_modules/
+dist/
+coverage/
+.angular/
+*.tsbuildinfo
+.env
+.env.*
+*.log
+
+# Angular CLI and editors
+/out-tsc
+/tmp
+.sass-cache/
+__screenshots__/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+npm-debug.log
+.gstack/

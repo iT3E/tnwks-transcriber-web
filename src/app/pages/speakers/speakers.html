@@ -1,0 +1,68 @@
+<h1>Speakers</h1>
+<p class="muted">
+  Label a voice on a day's page to teach it; every clip, past and future, is then matched against
+  the voiceprints. Names stay in the transcriber database.
+</p>
+
+<form class="card create" (submit)="$event.preventDefault(); create()" novalidate>
+  <label>
+    <span>New person</span>
+    <input [formField]="createForm.name" placeholder="Name" autocomplete="off" />
+  </label>
+  <button type="submit" class="primary" [disabled]="busy()">Add</button>
+  @if (createForm.name().touched() && createForm.name().invalid()) {
+    <span class="error">{{ createForm.name().errors()[0].message }}</span>
+  }
+</form>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (store.resource.error()) {
+  <p class="error" role="alert">
+    Couldn't load the speakers. <button (click)="store.reload()">Retry</button>
+  </p>
+} @else if (!store.speakers().length) {
+  <p class="muted">No one yet.</p>
+} @else {
+  <table class="card">
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Voice samples</th>
+        <th scope="col">Clips</th>
+        <th scope="col">Speech</th>
+        <th scope="col"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of store.speakers(); track s.id) {
+        <tr>
+          <td>
+            @if (renaming() === s.id) {
+              <form class="rename" (submit)="$event.preventDefault(); saveRename(s.id)" novalidate>
+                <input [formField]="renameForm.name" aria-label="Name" autocomplete="off" />
+                <button type="submit" class="primary" [disabled]="busy()">Save</button>
+                <button type="button" (click)="renaming.set(null)">Cancel</button>
+              </form>
+            } @else {
+              {{ speakerName(s) }} <span class="muted id">{{ s.id }}</span>
+            }
+          </td>
+          <td>{{ s.samples }}</td>
+          <td>{{ s.clusters }}</td>
+          <td>{{ s.minutes | number: '1.0-1' }} min</td>
+          <td class="actions">
+            @if (renaming() !== s.id) {
+              <button type="button" (click)="startRename(s)">Rename</button>
+              <button type="button" class="danger" (click)="remove(s)" [disabled]="busy()">
+                Delete
+              </button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

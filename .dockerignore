@@ -1,0 +1,13 @@
+# Deny everything, then allow only what the Dockerfile copies.
+**
+!Dockerfile
+!nginx.conf
+!package.json
+!package-lock.json
+!angular.json
+!tsconfig.json
+!tsconfig.app.json
+!public/**
+!src/**
+src/**/*.spec.ts
+src/testing/**

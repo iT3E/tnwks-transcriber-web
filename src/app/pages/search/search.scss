@@ -1,0 +1,37 @@
+.bar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  input {
+    flex: 1;
+  }
+}
+
+.hits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+
+  p {
+    flex-basis: 100%;
+    margin: 0.25rem 0 0;
+  }
+}
+
+.camera {
+  text-transform: capitalize;
+}
+
+.who {
+  font-weight: 500;
+}

@@ -1,0 +1,72 @@
+<div class="row">
+  <span class="chip swatch-{{ swatch() }}">{{ name() }}</span>
+  <span class="muted meta">
+    {{ cluster().speech_s | number: '1.0-0' }}s
+    @if (cluster().speaker_id) {
+      ·
+      @if (cluster().source === 'manual') {
+        labeled by you
+      } @else if (cluster().similarity !== null) {
+        matched {{ cluster().similarity! * 100 | number: '1.0-0' }}%
+      }
+    } @else if (cluster().similarity !== null) {
+      · closest match {{ cluster().similarity! * 100 | number: '1.0-0' }}%
+    }
+  </span>
+  <span class="actions">
+    <button type="button" (click)="toggleVoice()" [attr.aria-pressed]="playing()">
+      {{ playing() ? 'Stop' : 'Play voice' }}
+    </button>
+    <button type="button" (click)="toggleEditing()" [attr.aria-expanded]="editing()">
+      {{ cluster().speaker_id ? 'Change' : 'Label' }}
+    </button>
+    @if (cluster().source === 'manual') {
+      <button type="button" class="danger" (click)="removeLabel()" [disabled]="busy()">
+        Remove label
+      </button>
+    }
+  </span>
+</div>
+
+@if (editing()) {
+  <div class="editor">
+    @if (!cluster().has_embedding) {
+      <p class="muted">
+        Too little speech in this clip to learn this voice from. Pick a clip where they say more.
+      </p>
+    } @else {
+      <label>
+        <span>Existing person</span>
+        <select [value]="selected()" (change)="selected.set($any($event.target).value)">
+          <option value="">Choose…</option>
+          @for (s of store.speakers(); track s.id) {
+            <option [value]="s.id">{{ speakerName(s) }}</option>
+          }
+        </select>
+      </label>
+      <button
+        type="button"
+        class="primary"
+        (click)="assignExisting()"
+        [disabled]="!selected() || busy()"
+      >
+        Assign
+      </button>
+
+      <form class="new" (submit)="$event.preventDefault(); createAndAssign()" novalidate>
+        <label>
+          <span>Or a new person</span>
+          <input [formField]="newPersonForm.name" placeholder="Name" autocomplete="off" />
+        </label>
+        <button type="submit" [disabled]="busy()">Create and assign</button>
+        @if (newPersonForm.name().touched() && newPersonForm.name().invalid()) {
+          <span class="error">{{ newPersonForm.name().errors()[0].message }}</span>
+        }
+      </form>
+    }
+  </div>
+}
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}

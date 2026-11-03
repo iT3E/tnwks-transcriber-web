@@ -1,0 +1,31 @@
+<h1>Days</h1>
+
+@if (days.error()) {
+  <p class="error" role="alert">
+    Couldn't load the days. <button (click)="days.reload()">Retry</button>
+  </p>
+} @else if (days.isLoading() && !days.value().length) {
+  <p class="muted">Loading…</p>
+} @else if (!days.value().length) {
+  <p class="muted">
+    Nothing transcribed yet. Clips appear here after someone talks near a camera with audio.
+  </p>
+} @else {
+  <ul class="days">
+    @for (d of days.value(); track d.day) {
+      <li>
+        <a class="card" [routerLink]="['/days', d.day]">
+          <span class="date">{{ d.day | date: 'EEE, MMM d' : 'UTC' }}</span>
+          <span class="muted">
+            {{ d.recordings }} {{ d.recordings === 1 ? 'clip' : 'clips' }} · {{ d.lines }}
+            {{ d.lines === 1 ? 'line' : 'lines' }} ·
+            {{ formatDuration(d.audio_s) }}
+            @if (d.pending) {
+              · <span class="pending">{{ d.pending }} transcribing</span>
+            }
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+}

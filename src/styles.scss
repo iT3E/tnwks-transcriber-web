@@ -1,0 +1,126 @@
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#f6f7f9, #14161a);
+  --surface-raised: light-dark(#ffffff, #1d2026);
+  --border: light-dark(#dde1e6, #30343c);
+  --text: light-dark(#1b1f24, #e6e8eb);
+  --text-muted: light-dark(#5d6670, #9aa3ad);
+  --accent: light-dark(#2f6fdb, #6ea0ff);
+  --danger: light-dark(#c62828, #ff7b72);
+  --radius: 0.5rem;
+
+  /* Speaker swatches, by index (shared/labels.ts swatch()). */
+  --swatch-0: light-dark(#1f77b4, #6aaee8);
+  --swatch-1: light-dark(#d62728, #ff8a80);
+  --swatch-2: light-dark(#2ca02c, #7fd67f);
+  --swatch-3: light-dark(#9467bd, #c5a3ff);
+  --swatch-4: light-dark(#e377c2, #ffa6dc);
+  --swatch-5: light-dark(#8c564b, #d7a99d);
+  --swatch-6: light-dark(#17becf, #6fe3ef);
+  --swatch-7: light-dark(#bcbd22, #e3e46b);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font:
+    15px/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  padding: 0.3rem 0.7rem;
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  &.danger {
+    color: var(--danger);
+  }
+}
+
+input,
+select {
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  padding: 0.3rem 0.5rem;
+}
+
+.card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+@for $i from 0 through 7 {
+  .swatch-#{$i} {
+    color: var(--swatch-#{$i});
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

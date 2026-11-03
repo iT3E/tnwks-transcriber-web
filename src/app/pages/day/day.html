@@ -1,0 +1,24 @@
+<p><a routerLink="/days">← Days</a></p>
+<h1>{{ day() | date: 'EEEE, MMMM d, y' : 'UTC' }}</h1>
+
+@if (data.error()) {
+  <p class="error" role="alert">
+    Couldn't load this day. <button (click)="data.reload()">Retry</button>
+  </p>
+} @else if (!data.hasValue()) {
+  <p class="muted">Loading…</p>
+} @else if (!recordings().length) {
+  <p class="muted">No clips on this day.</p>
+} @else {
+  <p class="muted">
+    {{ recordings().length }} {{ recordings().length === 1 ? 'clip' : 'clips' }}
+    @if (unknownVoices()) {
+      · {{ unknownVoices() }} unlabeled {{ unknownVoices() === 1 ? 'voice' : 'voices' }}
+    }
+  </p>
+  <div class="recordings">
+    @for (r of recordings(); track r.id) {
+      <app-recording-card [recording]="r" (changed)="data.reload()" />
+    }
+  </div>
+}

@@ -27,12 +27,12 @@ CI from [iT3E/github-workflows](https://github.com/iT3E/github-workflows);
 
 ## Pages
 
-| Path               | What                                                                                                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/days`            | days with clips, newest first                                                                                                                           |
-| `/days/yyyy-mm-dd` | that day's clips: audio player, the voices in each clip, and the transcript. Click a timestamp to play from there; the line being played is highlighted |
-| `/speakers`        | the people: add, rename, delete (their labels go back to unknown)                                                                                       |
-| `/search`          | full-text search; a hit links to its clip on its day                                                                                                    |
+| Path               | What                                                                                                                                                                                                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/days`            | days with clips, newest first                                                                                                                                                                                                                                          |
+| `/days/yyyy-mm-dd` | that day's summary (**Summarize this day** sends the transcript to the LLM; **Summarize again** regenerates it), then its clips: audio player, the voices in each clip, and the transcript. Click a timestamp to play from there; the line being played is highlighted |
+| `/speakers`        | the people: add, rename, delete (their labels go back to unknown)                                                                                                                                                                                                      |
+| `/search`          | full-text search; a hit links to its clip on its day                                                                                                                                                                                                                   |
 
 ### Labeling a voice
 

@@ -42,10 +42,22 @@ export interface Recording {
   lines: Line[];
 }
 
+export interface Summary {
+  day: string;
+  created_at: string;
+  model: string;
+  input_lines: number;
+  truncated: boolean;
+  content: string; // plain text, shown as text (never as HTML)
+}
+
 export interface Day {
   day: string;
   timezone: string;
   recordings: Recording[];
+  summary: Summary | null;
+  /** False when the transcriber has no LLM configured. */
+  summaries_enabled: boolean;
 }
 
 export interface Speaker {

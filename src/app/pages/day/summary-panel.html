@@ -1,0 +1,43 @@
+<section class="card" aria-labelledby="summary-title">
+  <header>
+    <h2 id="summary-title">Summary</h2>
+    @if (enabled()) {
+      <button
+        type="button"
+        [class.primary]="!summary()"
+        (click)="summarize()"
+        [disabled]="busy() || !hasLines()"
+      >
+        @if (busy()) {
+          Summarizing…
+        } @else {
+          {{ summary() ? 'Summarize again' : 'Summarize this day' }}
+        }
+      </button>
+    }
+  </header>
+
+  @if (summary(); as s) {
+    <p class="text">{{ s.content }}</p>
+    <p class="muted meta">
+      {{ s.created_at | date: 'MMM d, h:mm a' }} · {{ s.input_lines }}
+      {{ s.input_lines === 1 ? 'line' : 'lines' }} · {{ s.model }}
+      @if (s.truncated) {
+        · the day was too long; the end was left out
+      }
+    </p>
+  } @else if (!enabled()) {
+    <p class="muted">Summaries aren't set up on the transcriber.</p>
+  } @else if (!hasLines()) {
+    <p class="muted">Nothing to summarize yet.</p>
+  } @else {
+    <p class="muted">
+      The day's transcript is sent to the language model, which writes the conversations and any
+      plans or to-dos, quoting the lines they came from.
+    </p>
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+</section>

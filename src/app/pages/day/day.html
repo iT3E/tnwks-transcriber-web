@@ -16,6 +16,13 @@
       · {{ unknownVoices() }} unlabeled {{ unknownVoices() === 1 ? 'voice' : 'voices' }}
     }
   </p>
+  <app-summary-panel
+    [day]="day()"
+    [summary]="data.value().summary"
+    [enabled]="data.value().summaries_enabled"
+    [hasLines]="hasLines()"
+    (summarized)="onSummarized($event)"
+  />
   <div class="recordings">
     @for (r of recordings(); track r.id) {
       <app-recording-card [recording]="r" (changed)="data.reload()" />

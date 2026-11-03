@@ -4,6 +4,8 @@ import { Day } from '../api/models';
 export const EXAMPLE_DAY: Day = {
   day: '2026-11-03',
   timezone: 'UTC',
+  summary: null,
+  summaries_enabled: true,
   recordings: [
     {
       id: 'r1',

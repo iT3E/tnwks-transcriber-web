@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { Relabeled, Speaker } from './models';
+import { Relabeled, Speaker, Summary } from './models';
 
 /** URLs for reads (used with httpResource) and the API's mutations. */
 @Injectable({ providedIn: 'root' })
@@ -30,6 +30,11 @@ export class TranscriberApi {
 
   private static clusterSpeaker(recordingId: string, cluster: string): string {
     return `/api/recordings/${encodeURIComponent(recordingId)}/clusters/${encodeURIComponent(cluster)}/speaker`;
+  }
+
+  /** Summarize a day's transcript with the LLM (takes seconds); the API stores it. */
+  summarize(day: string): Promise<Summary> {
+    return firstValueFrom(this.http.post<Summary>(`${TranscriberApi.day(day)}/summary`, null));
   }
 
   createSpeaker(displayName: string): Promise<Speaker> {

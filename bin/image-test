@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# The image tests (build.yaml's image job and `task test` call this with
+# IMAGE_REF set to the locally built image). Runs it the way the pod does
+# (read-only root, writable /tmp and /var/cache/nginx) and checks:
+#   - it runs as a non-root user
+#   - / and a deep link (SPA fallback) serve the app shell, with the
+#     security headers
+#   - /healthz answers, an unknown asset 404s rather than serving index.html
+#   - the content-hashed bundles are cached as immutable
+set -euo pipefail
+
+image="${IMAGE_REF:?IMAGE_REF must name the image to test}"
+port="${TEST_WEB_PORT:-58080}"
+name="transcriber-web-test-$$"
+
+test "$(docker run --rm --entrypoint id "$image" -u)" != 0
+
+trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+docker run -d --name "$name" --read-only --tmpfs /tmp --tmpfs /var/cache/nginx \
+  -p "127.0.0.1:$port:8080" "$image" >/dev/null
+for _ in $(seq 1 30); do
+  curl -fsS "http://127.0.0.1:$port/healthz" >/dev/null 2>&1 && break
+  sleep 1
+done
+base="http://127.0.0.1:$port"
+fail() { echo "image-test: $*" >&2; docker logs "$name" >&2 || true; exit 1; }
+
+curl -fsS "$base/healthz" | grep -qx ok || fail "/healthz"
+for path in / /days/2026-11-03 /speakers; do
+  body="$(curl -fsS "$base$path")" || fail "$path did not answer"
+  grep -q '<app-root' <<<"$body" || fail "$path is not the app shell"
+done
+# The CSP allows no inline scripts, so the build must emit none (Angular's
+# critical-CSS inlining adds one; it is off in angular.json).
+if curl -fsS "$base/" | grep -q '<script>'; then fail "index.html has an inline <script> the CSP would block"; fi
+headers="$(curl -fsSI "$base/days/2026-11-03")"
+grep -qi '^content-security-policy: default-src' <<<"$headers" || fail "no CSP on the app shell"
+grep -qi '^x-content-type-options: nosniff' <<<"$headers" || fail "no nosniff"
+grep -qi '^cache-control: no-cache' <<<"$headers" || fail "index.html is cacheable"
+
+bundle="$(curl -fsS "$base/" | grep -oE 'main-[A-Za-z0-9]+\.js' | head -1)"
+[ -n "$bundle" ] || fail "no main bundle referenced"
+curl -fsSI "$base/$bundle" | grep -qi '^cache-control: public, max-age=31536000, immutable' \
+  || fail "$bundle is not cached as immutable"
+code="$(curl -s -o /dev/null -w '%{http_code}' "$base/missing-0123456789.js")"
+[ "$code" = 404 ] || fail "a missing bundle returned $code, not 404"
+echo "image-test: ok"

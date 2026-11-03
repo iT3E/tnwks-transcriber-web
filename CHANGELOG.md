@@ -3,6 +3,12 @@
 Notable changes to this repository, newest first. Each PR adds a Changie
 fragment under `.changes/unreleased/`; merging to `main` releases them.
 
+## v0.2.0 - 2026-11-03
+
+### Added
+
+* Day summaries: a summary panel on each day. "Summarize this day" asks the transcriber for an LLM summary (overview, conversations, plans and to-dos with their quoted lines) and shows it; "Summarize again" regenerates it. The text is rendered as text, never HTML. Hidden when the transcriber has summaries off.
+
 ## v0.1.0 - 2026-11-03
 
 ### Added

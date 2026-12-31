@@ -1,5 +1,5 @@
 ---
-name: "Privacy (PR)"
+name: 'Privacy (PR)'
 
 # Managed by Copier from https://github.com/iT3E/app-repo-template (see
 # .copier-answers.yml). The logic is in the reusable workflow it calls, from
@@ -17,7 +17,7 @@ name: "Privacy (PR)"
 # "privacy / pr" yet.
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] runs main's privacy-pr.yaml: only a same-repository PR gets a job, its head is checked out by SHA as data only without credentials, and only main's checker and allow file run
-    workflows: ["Privacy"]
+    workflows: ['Privacy']
     types: [completed]
 
 permissions: {}

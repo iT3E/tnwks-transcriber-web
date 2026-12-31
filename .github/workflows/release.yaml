@@ -55,12 +55,8 @@ jobs:
     uses: iT3E/github-workflows/.github/workflows/release.yaml@2f8c252eac4847e664bee51fd11b5f56c3c50071 # v1.20.0
     with:
       bump: ${{ inputs.bump || 'auto' }}
-<<<<<<< before updating
       build-workflow: 'build.yaml'
       auto-fragment: 'Dependency updates'
-=======
-      build-workflow: "build.yaml"
-      auto-fragment: "Dependency updates"
       app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
       # The release job takes RELEASE_APP_PRIVATE_KEY from the environment
       # release, which deploys from main only (the GitHub Terraform root of
@@ -72,4 +68,3 @@ jobs:
       # environment secret only when the caller passes it, and the job that
       # names release then gets the environment's value.
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
->>>>>>> after updating

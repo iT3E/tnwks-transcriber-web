@@ -3,6 +3,12 @@
 Notable changes to this repository, newest first. Each PR adds a Changie
 fragment under `.changes/unreleased/`; merging to `main` releases them.
 
+## v0.3.0 - 2026-12-31
+
+### Changed
+
+* The repository setup follows app-repo-template v0.24.0
+
 ## v0.2.0 - 2026-11-03
 
 ### Added

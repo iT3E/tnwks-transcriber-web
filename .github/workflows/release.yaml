@@ -20,8 +20,12 @@ name: 'Release'
 # update reaches the deploy repo. A template update or a CI-only bump
 # releases nothing, and a person's PR still brings its own fragment. The
 # reusable workflow decides, in seconds, so every push runs it.
-# GitHub Free has no rulesets on private repos, so GITHUB_TOKEN can push the
-# release commit.
+# A public repository's main has a ruleset that GITHUB_TOKEN can't bypass
+# (tnwks-ops, the GitHub Terraform root): there the release GitHub App, a
+# bypass actor of it, pushes the release commit and tag, from the variable
+# RELEASE_APP_CLIENT_ID and the secret RELEASE_APP_PRIVATE_KEY. With the
+# variable empty (a private repository: GitHub Free has no rulesets on
+# them), GITHUB_TOKEN pushes.
 on:
   push:
     branches: ['main']
@@ -48,8 +52,19 @@ jobs:
       contents: write
       # dispatch build.yaml on the tag
       actions: write
-    uses: iT3E/github-workflows/.github/workflows/release.yaml@b64d92c664cdce3b7f7bc7e481b6b8d3572c442d # v1.2.0
+    uses: iT3E/github-workflows/.github/workflows/release.yaml@2f8c252eac4847e664bee51fd11b5f56c3c50071 # v1.20.0
     with:
       bump: ${{ inputs.bump || 'auto' }}
       build-workflow: 'build.yaml'
       auto-fragment: 'Dependency updates'
+      app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+      # The release job takes RELEASE_APP_PRIVATE_KEY from the environment
+      # release, which deploys from main only (the GitHub Terraform root of
+      # tnwks-ops), never from a repository secret that a workflow of any
+      # branch could read. No app-client-id: no key, no environment.
+      environment: ${{ vars.RELEASE_APP_CLIENT_ID && 'release' || '' }}
+    secrets:
+      # Passed by name all the same: GitHub hands a reusable workflow an
+      # environment secret only when the caller passes it, and the job that
+      # names release then gets the environment's value.
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

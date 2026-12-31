@@ -30,7 +30,7 @@ jobs:
     name: node
     permissions:
       contents: read
-    uses: iT3E/github-workflows/.github/workflows/node.yaml@b64d92c664cdce3b7f7bc7e481b6b8d3572c442d # v1.2.0
+    uses: iT3E/github-workflows/.github/workflows/node.yaml@2f8c252eac4847e664bee51fd11b5f56c3c50071 # v1.20.0
     with:
       node-version-file: .nvmrc
       lint: true
@@ -42,10 +42,14 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: iT3E/github-workflows/.github/workflows/image.yaml@b64d92c664cdce3b7f7bc7e481b6b8d3572c442d # v1.2.0
+    uses: iT3E/github-workflows/.github/workflows/image.yaml@2f8c252eac4847e664bee51fd11b5f56c3c50071 # v1.20.0
     with:
       push-main: false
       privacy-gate: history
+      # PRIVACY_TERMS from the environment privacy on runs of main and v*
+      # tags (image.yaml passes no environment to a PR run, which pushes
+      # nothing).
+      environment: privacy
       test-command: |
         bin/image-test
     secrets:
